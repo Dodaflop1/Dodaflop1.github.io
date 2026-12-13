@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How Weir works — Luca Bonnici</title>
+  <meta name="description" content="Follow a three-price rolling mean from Python through a backtest to live updates. See how identical inputs lead to identical signals.">
+  <link rel="canonical" href="https://dodaflop1.github.io/how-it-works.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Luca Bonnici">
+  <meta property="og:title" content="How Weir works — Luca Bonnici">
+  <meta property="og:description" content="Follow a three-price rolling mean from Python through a backtest to live updates. See how identical inputs lead to identical signals.">
+  <meta property="og:url" content="https://dodaflop1.github.io/how-it-works.html">
+  <meta property="og:image" content="https://dodaflop1.github.io/assets/social/weir.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Weir by Luca Bonnici. Python trading signals for backtests and live trading.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="How Weir works — Luca Bonnici">
+  <meta name="twitter:description" content="Follow a three-price rolling mean from Python through a backtest to live updates. See how identical inputs lead to identical signals.">
+  <meta name="twitter:image" content="https://dodaflop1.github.io/assets/social/weir.jpg">
+  <meta name="twitter:image:alt" content="Weir by Luca Bonnici. Python trading signals for backtests and live trading.">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/site.css?v=2">
+  <script src="assets/site.js?v=2"></script>
+  <script defer src="assets/walkthrough.js"></script>
+</head>
+<body data-page="how-it-works">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <noscript><nav class="wrap fallback"><a href="index.html">Home</a><a href="index.html#work">Work</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="https://github.com/Dodaflop1" target="_blank" rel="noopener noreferrer">GitHub ↗</a></nav></noscript>
+  </header>
+  <main id="main">
+    <section class="wrap page-title">
+      <p class="eyebrow">How Weir works</p>
+      <h1>Follow a signal<span>.</span></h1>
+      <p class="intro">Take the average of the last three prices. What happens when you run that rule on yesterday’s data, then on prices as they arrive?</p>
+    </section>
+    <div class="wrap story">
+      <div class="steps">
+        <section class="step">
+          <p class="eyebrow">01 / Python</p>
+          <h2>Write the rule</h2>
+          <p>This Python function asks for a rolling mean. Each new closing price joins the window and the oldest drops out. Weir compiles the function into a program.</p>
+          <pre><code><span class="kw">from</span> weir <span class="kw">import</span> Price, rolling_mean, signal
+
+<span class="decorator">@signal</span>
+<span class="kw">def</span> <span class="fn">smooth</span>(close: <span class="type">Price</span>) -&gt; <span class="type">Price</span>:
+    <span class="kw">return</span> <span class="fn">rolling_mean</span>(close, <span class="number" data-window>3</span>)</code></pre>
+        </section>
+        <section class="step">
+          <p class="eyebrow">02 / Backtest</p>
+          <h2>Replay the past</h2>
+          <p>Give the program a table of historical closing prices called <code>bars</code>. The first two ticks have no mean yet. On the third tick the window contains 99, 102 and 105. Their average is 102.</p>
+          <pre><code>history = <span class="fn">smooth.backtest</span>(bars)</code></pre>
+        </section>
+        <section class="step">
+          <p class="eyebrow">03 / Live trading</p>
+          <h2>One price at a time</h2>
+          <p>Run the same program on each incoming price. At tick four, 108 replaces 99 in the window. The three prices now average 105, just as they did in the backtest.</p>
+          <pre><code>live = <span class="fn">smooth.live</span>()
+<span class="kw">for</span> price <span class="kw">in</span> bars[<span class="type">"close"</span>]:
+    value = <span class="fn">live.update</span>(close=price)</code></pre>
+        </section>
+        <section class="step">
+          <p class="eyebrow">04 / Compare</p>
+          <h2>Check the match</h2>
+          <p>With the same prices in the same order, both runs give the same signal at every tick. Actual trade outcomes still depend on fills and costs.</p>
+          <div class="links">
+            <a class="text-link" href="weir.html#install">Install Weir <span data-icon="right"></span></a>
+            <a class="text-link" href="technical.html">Technical overview <span data-icon="right"></span></a>
+          </div>
+        </section>
+      </div>
+      <figure class="console">
+        <figcaption><span>Three-tick mean</span><small>Illustrative data</small></figcaption>
+        <svg viewBox="0 0 440 154" role="img" aria-label="The mean starts at tick three, one price step behind the rising input. The backtest and live mean overlap.">
+          <path class="guides" d="M38 21h364M38 56h364M38 91h364M38 126h364M38 10v125M159 10v125M280 10v125M401 10v125"/>
+          <g class="closes"><path d="M38 126 159 91 280 56 401 21"/><circle cx="38" cy="126" r="4"/><circle cx="159" cy="91" r="4"/><circle cx="280" cy="56" r="4"/><circle cx="401" cy="21" r="4"/></g>
+          <g class="backtest"><path d="M280 91 401 56"/><circle cx="280" cy="91" r="4"/><circle cx="401" cy="56" r="4"/></g>
+          <g class="live"><path d="M280 91 401 56"/><circle cx="280" cy="91" r="9"/><circle cx="401" cy="56" r="9"/></g>
+        </svg>
+        <table aria-label="Closing prices and three-tick means for both runs">
+          <thead><tr><th scope="col">Tick</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Close</th><td>99</td><td>102</td><td>105</td><td>108</td></tr>
+            <tr class="backtest"><th scope="row">Backtest</th><td>—</td><td>—</td><td>102</td><td>105</td></tr>
+            <tr class="live"><th scope="row">Live</th><td>—</td><td>—</td><td>102</td><td>105</td></tr>
+          </tbody>
+        </table>
+        <p class="match"><span data-icon="check"></span> Same signal at every tick</p>
+      </figure>
+    </div>
+  </main>
+  <footer class="footer"></footer>
+</body>
+</html>

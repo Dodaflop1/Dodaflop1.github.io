@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Weir technical overview — Luca Bonnici</title>
+  <meta name="description" content="Explore the Rust and Python engines, rolling-window conventions, restart behaviour and a numerical precision test for Weir 0.7.">
+  <link rel="canonical" href="https://dodaflop1.github.io/technical.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Luca Bonnici">
+  <meta property="og:title" content="Weir technical overview — Luca Bonnici">
+  <meta property="og:description" content="Explore the Rust and Python engines, rolling-window conventions, restart behaviour and a numerical precision test for Weir 0.7.">
+  <meta property="og:url" content="https://dodaflop1.github.io/technical.html">
+  <meta property="og:image" content="https://dodaflop1.github.io/assets/social/weir.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Weir by Luca Bonnici. Python trading signals for backtests and live trading.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Weir technical overview — Luca Bonnici">
+  <meta name="twitter:description" content="Explore the Rust and Python engines, rolling-window conventions, restart behaviour and a numerical precision test for Weir 0.7.">
+  <meta name="twitter:image" content="https://dodaflop1.github.io/assets/social/weir.jpg">
+  <meta name="twitter:image:alt" content="Weir by Luca Bonnici. Python trading signals for backtests and live trading.">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/site.css?v=2">
+  <script src="assets/site.js?v=2"></script>
+
+</head>
+<body data-page="technical">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <noscript><nav class="wrap fallback"><a href="index.html">Home</a><a href="index.html#work">Work</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="https://github.com/Dodaflop1" target="_blank" rel="noopener noreferrer">GitHub ↗</a></nav></noscript>
+  </header>
+  <main id="main">
+    <section class="wrap page-title">
+      <p class="eyebrow">Weir 0.7 · Technical overview</p>
+      <h1>Inside Weir<span>.</span></h1>
+      <p class="intro">Weir compiles ordinary-looking Python into a program. Two engines run that program, and tests check that their outputs agree bit for bit.</p>
+    </section>
+    <section class="wrap architecture">
+      <h2 class="sr-only">Two engines for the same program</h2>
+      <div class="branch">
+        <div><h3>Rust engine</h3><p>The fast implementation. A C interface lets other languages use it too.</p></div>
+        <div><h3>Python reference engine</h3><p>A readable, pure-Python implementation to check the Rust engine against.</p></div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="wrap duo reveal">
+        <div>
+          <p class="eyebrow">Numerical precision</p>
+          <h2>Small differences at large prices</h2>
+          <p class="explanation">When prices are near 1,000,000, small changes can be hard to measure accurately. This test compared the relative error in rolling standard deviation over 200,000 ticks.</p>
+        </div>
+        <figure class="precision">
+          <figcaption>Relative error <small>Lower is better</small></figcaption>
+          <div class="scale">
+            <span class="point weir-point">Weir <b>9e-14</b></span>
+            <span class="point pandas-point">pandas <b>5e-3</b></span>
+          </div>
+          <div class="ticks" aria-hidden="true"><span>10⁻¹⁵</span><span>10⁻¹²</span><span>10⁻⁹</span><span>10⁻⁶</span><span>10⁻³</span><span>10⁰</span></div>
+          <p>Logarithmic scale. Each interval represents a thousandfold change in relative error.</p>
+        </figure>
+      </div>
+    </section>
+    <section class="wrap more reveal">
+      <h2>Working with strategies</h2>
+      <dl class="facts">
+        <div><dt>Windows and warm-up</dt><dd>Weir follows pandas’ conventions for rolling windows and warm-up. Indicator names follow TradingView, so Pine scripts port across closely.</dd></div>
+        <div><dt>Backtest assumptions</dt><dd>Signals can’t look ahead at future data. Weir models realistic fills and accounts for trading costs.</dd></div>
+        <div><dt>Saved state</dt><dd>Save a running strategy’s state, then restart it to continue exactly where it stopped.</dd></div>
+      </dl>
+      <div class="actions">
+        <a class="button primary" href="weir.html#install">Install Weir <span data-icon="right"></span></a>
+        <a class="button secondary" href="https://github.com/Dodaflop1/weir/tree/main/case-studies/bull-flag" data-link="example" target="_blank" rel="noopener noreferrer">Bull flag case study <span data-icon="external"></span></a>
+      </div>
+    </section>
+  </main>
+  <footer class="footer"></footer>
+</body>
+</html>

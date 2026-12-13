@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Weir — Python trading signals by Luca Bonnici</title>
+  <meta name="description" content="Write a signal in Python and use it in backtests and live trading. Try a rolling mean on illustrative data, install Weir or read the source.">
+  <link rel="canonical" href="https://dodaflop1.github.io/weir.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Luca Bonnici">
+  <meta property="og:title" content="Weir — Python trading signals by Luca Bonnici">
+  <meta property="og:description" content="Write a signal in Python and use it in backtests and live trading. Try a rolling mean on illustrative data, install Weir or read the source.">
+  <meta property="og:url" content="https://dodaflop1.github.io/weir.html">
+  <meta property="og:image" content="https://dodaflop1.github.io/assets/social/weir.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Weir by Luca Bonnici. Python trading signals for backtests and live trading.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Weir — Python trading signals by Luca Bonnici">
+  <meta name="twitter:description" content="Write a signal in Python and use it in backtests and live trading. Try a rolling mean on illustrative data, install Weir or read the source.">
+  <meta name="twitter:image" content="https://dodaflop1.github.io/assets/social/weir.jpg">
+  <meta name="twitter:image:alt" content="Weir by Luca Bonnici. Python trading signals for backtests and live trading.">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/site.css?v=2">
+  <script src="assets/site.js?v=2"></script>
+  <script defer src="assets/example.js"></script>
+</head>
+<body data-page="weir">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <noscript><nav class="wrap fallback"><a href="index.html">Home</a><a href="index.html#work">Work</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="https://github.com/Dodaflop1" target="_blank" rel="noopener noreferrer">GitHub ↗</a></nav></noscript>
+  </header>
+  <main id="main">
+    <section class="wrap project-intro">
+      <div>
+        <p class="eyebrow">Open source · MIT licence</p>
+        <h1 class="project-name">Weir <span class="version">v0.7</span></h1>
+        <p class="intro">A Python library for writing trading signals and strategies. The same code runs on historical prices and live updates.</p>
+        <div class="actions">
+          <a class="button primary" data-link="source" href="https://github.com/Dodaflop1/weir" target="_blank" rel="noopener noreferrer"><span data-icon="github"></span>View on GitHub</a>
+          <a class="button secondary" href="#install"><span data-icon="download"></span>Install Weir</a>
+        </div>
+      </div>
+      <div class="installation" id="install" tabindex="-1">
+        <h2>Install with pip</h2>
+        <div class="command"><code>pip install weir-signals</code><button class="icon-button js-only" type="button" aria-label="Copy install command" data-copy><span data-icon="copy"></span></button></div>
+        <p>Actively developed <span aria-hidden="true">·</span> <a href="https://pypi.org/project/weir-signals/" data-link="pypi" target="_blank" rel="noopener noreferrer">View on PyPI <span data-icon="external"></span></a></p>
+      </div>
+    </section>
+    <section class="section">
+      <div class="wrap">
+        <p class="eyebrow">Interactive example</p>
+        <h2>How much history should a signal use?</h2>
+        <p class="explanation">A rolling mean smooths out the bumps in a price series. Change the number of prices it averages and watch how the blue line responds.</p>
+        <div class="demo reveal">
+          <div>
+            <div class="editor">
+          <div class="editor-top">
+            <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span>signal.py</span>
+            <button type="button" class="icon-button js-only" data-copy aria-label="Copy Python example"><span data-icon="copy"></span></button>
+          </div>
+          <pre><code><span class="kw">from</span> weir <span class="kw">import</span> Price, rolling_mean, signal
+
+<span class="decorator">@signal</span>
+<span class="kw">def</span> <span class="fn">smooth</span>(close: <span class="type">Price</span>) -&gt; <span class="type">Price</span>:
+    <span class="kw">return</span> <span class="fn">rolling_mean</span>(close, <span class="number" data-window>3</span>)</code></pre>
+        </div>
+            <div class="periods js-only" role="group" aria-label="Window size in ticks">
+              <span>Window size in ticks</span>
+              <button type="button" data-period="3" aria-pressed="true">3</button>
+              <button type="button" data-period="6" aria-pressed="false">6</button>
+              <button type="button" data-period="12" aria-pressed="false">12</button>
+            </div>
+          </div>
+          <figure class="chart-box js-only">
+            <figcaption><span>Close</span><span>Rolling mean</span><small>Illustrative data</small></figcaption>
+            <svg id="chart" viewBox="0 0 480 210" role="img" aria-label="Illustrative prices and their rolling mean"></svg>
+            <p id="reading" aria-live="polite"></p>
+          </figure>
+        </div>
+        <p class="demo-note">The first mean appears at tick <span data-window>3</span>, once the window is full. A longer window gives each new price less weight.</p>
+        <div class="links"><a class="text-link" href="how-it-works.html">Follow a signal <span data-icon="right"></span></a></div>
+      </div>
+    </section>
+    <section class="wrap more reveal">
+      <p class="eyebrow">Under the hood</p>
+      <h2>What makes a backtest believable?</h2>
+      <div class="columns">
+        <div><h3>Only the past</h3><p>A backtest runs on old data, but a signal only gets the information available at that moment. It can’t peek at tomorrow’s price.</p></div>
+        <div><h3>Realistic trades</h3><p>The price you see and the price you trade at can differ. Weir models fills and trading costs in a backtest.</p></div>
+        <div><h3>A consistent restart</h3><p>Save a running strategy’s state and restart it later. It continues exactly where it stopped.</p></div>
+      </div>
+      <div class="links"><a class="text-link" href="technical.html">Technical overview <span data-icon="right"></span></a></div>
+      <div class="resources" data-resources></div>
+    </section>
+  </main>
+  <footer class="footer"></footer>
+</body>
+</html>
