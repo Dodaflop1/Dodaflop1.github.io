@@ -35,7 +35,7 @@
     }
     chart.clearRect(0,0,pw,ph);
     drawSignals(chart,pw,ph,phase,elapsed,light,x,y);
-    ctx.clearRect(0,0,w,h);
+    ctx.clearRect(0,0,w,artH);
     const wave = waveAt<0 ? 0 : clamp((elapsed-waveAt)/1.14);
     drawRooftop(ctx,w,artH,plot,city,zoom,elapsed,light,x,y,wave,mobile,lift);
     if(wave===1) waveAt=-1;
@@ -73,17 +73,21 @@
     controls.classList.toggle("in-view",inside && bounds.top<innerHeight-96);
     if(!inside) return;
 
-    const offsets=articles.map(article => article.getBoundingClientRect().top-64);
+    const offsets=articles.map(article => article.getBoundingClientRect().top-64-(mobile ? artH : 0));
     const t=clamp(-offsets[0]/(offsets[1]-offsets[0]));
     const u=clamp(-offsets[1]/(offsets[2]-offsets[1]));
-    phase=noMotion ? Math.round(t) : clamp((t-.12)/.76);
-    zoom=noMotion ? Math.round(u) : clamp((u-.19)/.72);
+    // Switch as the next title enters the reading area, even when resources expand.
+    function transition(i,progress,start,duration) {
+      const mix=mobile ? clamp(1-offsets[i]/Math.min(h-artH,offsets[i]-offsets[i-1])) : progress;
+      return noMotion ? Math.round(mix) : clamp((mix-start)/duration);
+    }
+    phase=transition(1,t,.12,.76);
+    zoom=transition(2,u,.19,.72);
     lift=noMotion ? 0 : clamp(-offsets[2]/(h*.84));
     stage.style.setProperty("--shade",.73+.27*zoom);
     schedule();
   }
-  // On phones the copy scrolls over the picture. Keep pause in the header
-  // so it can never cover a line of text or another control.
+  // On phones keep pause next to the other header controls.
   function placeControls() {
     const utilities=document.querySelector(".masthead .utilities");
     if(narrow.matches && utilities) utilities.prepend(controls);
@@ -92,14 +96,19 @@
   document.addEventListener("DOMContentLoaded",placeControls);
   narrow.addEventListener("change",placeControls);
   function setup() {
-    light=document.documentElement.dataset.theme==="light";
-    mobile=narrow.matches;
-    w=stage.clientWidth; h=stage.clientHeight;
-    if(!w || !h) return;
-    artH=mobile ? Math.min(h*.49,Math.max(285,innerHeight*.46)) : h;
-    dpr=Math.min(1.75,window.devicePixelRatio||1,1950/w);
+    const theme=document.documentElement.dataset.theme==="light";
+    const width=stage.clientWidth, height=stage.clientHeight;
+    const ratio=Math.min(1.75,window.devicePixelRatio||1,1950/width);
+    const drawingHeight=el.clientHeight;
+    if(!width || !height || !drawingHeight)return;
+    // Phone browser controls resize the viewport on scroll. Keep the canvas
+    // and cached skyline when the actual drawing area hasn't changed.
+    if(ready && light===theme && mobile===narrow.matches && w===width &&
+       h===height && artH===drawingHeight && dpr===ratio) return;
+    light=theme;mobile=narrow.matches;
+    w=width;h=height;artH=drawingHeight;dpr=ratio;
     el.width=Math.round(w*dpr);
-    el.height=Math.round(h*dpr);
+    el.height=Math.round(artH*dpr);
     ctx.setTransform(dpr,0,0,dpr,0,0);
     // Render the particle system into one texture for both the full view and laptop.
     pw=mobile ? Math.min(w*1.07,artH*1.8) : Math.min(w*.61,h*1.44);
